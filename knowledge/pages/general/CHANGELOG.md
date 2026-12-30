@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.1] - 2026-12-30
+
 ### Added
 
 - Added project-root `upgrade_status.neon` handling for Upgrade Status UI and Drush analysis.
