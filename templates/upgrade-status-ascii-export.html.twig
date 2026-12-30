@@ -1,0 +1,15 @@
+{% for folder, projects in groups %}
+### {{ folder }}
+
+{% for project in projects %}
+{% set label = project.machine_name ? project.name ~ ' (' ~ project.machine_name ~ ')' : project.name %}
+{% if project.count is null %}
+- [ ] {{ label }}: not scanned
+{% elseif project.count == 0 %}
+- [x] {{ label }}: no problems found
+{% else %}
+- [ ] {{ label }}: fix {{ project.count }} {{ project.count == 1 ? 'problem' : 'problems' }}
+{% endif %}
+{% endfor %}
+
+{% endfor %}

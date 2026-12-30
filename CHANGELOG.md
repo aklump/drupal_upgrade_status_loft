@@ -1,0 +1,14 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- Added project-root `upgrade_status.neon` handling for Upgrade Status UI and Drush analysis.
+- Added an Upgrade Status summary checklist, grouped by each project's parent folder, with total problems per project. The ASCII export uses the same template where supported.
+- Added Drupal 9–12 and Composer package metadata.

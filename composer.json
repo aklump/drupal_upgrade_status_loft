@@ -1,0 +1,16 @@
+{
+  "name": "aklump_drupal/upgrade_status_loft",
+  "description": "Project-specific configuration and checklist output for Upgrade Status.",
+  "type": "drupal-custom-module",
+  "license": "GPL-2.0-or-later",
+  "require": {
+    "php": ">=7.4"
+  },
+  "authors": [
+    {
+      "name": "Aaron Klump (aklump)",
+      "homepage": "https://www.drupal.org/u/aklump",
+      "role": "Maintainer"
+    }
+  ]
+}

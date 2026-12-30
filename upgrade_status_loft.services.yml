@@ -1,0 +1,4 @@
+services:
+  upgrade_status_loft.neon:
+    class: Drupal\upgrade_status_loft\NeonConfiguration
+    arguments: ['@module_handler', '@messenger', '@logger.factory']

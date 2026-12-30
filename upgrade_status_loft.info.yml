@@ -1,0 +1,7 @@
+name: Upgrade Status Loft
+type: module
+description: 'Provides project-specific Upgrade Status configuration and checklist output.'
+package: Development
+core_version_requirement: '^9 || ^10 || ^11 || ^12'
+dependencies:
+  - upgrade_status:upgrade_status

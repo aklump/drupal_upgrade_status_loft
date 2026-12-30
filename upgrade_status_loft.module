@@ -1,0 +1,111 @@
+<?php
+
+use Drupal\Component\Utility\Html;
+use Drupal\Core\Form\FormStateInterface;
+
+/**
+ * Implements hook_form_FORM_ID_alter() for Upgrade Status's summary form.
+ */
+function upgrade_status_loft_form_drupal_upgrade_status_summary_form_alter(array &$form, FormStateInterface $form_state, $form_id): void {
+  $configuration = \Drupal::service('upgrade_status_loft.neon');
+  $configuration->apply();
+
+  $form['upgrade_status_loft_neon'] = [
+    '#type' => 'details',
+    '#title' => t('Neon configuration'),
+    '#open' => FALSE,
+    'configuration' => [
+      '#markup' => '<pre>' . Html::escape($configuration->getActive()) . '</pre>',
+    ],
+  ];
+
+  $projects = \Drupal::service('upgrade_status.project_collector')->collectProjects();
+  $form['upgrade_status_loft_checklist'] = [
+    '#type' => 'details',
+    '#title' => t('Upgrade checklist'),
+    '#open' => FALSE,
+    'checklist' => [
+      '#theme' => 'upgrade_status_loft_checklist',
+      '#groups' => _upgrade_status_loft_group_projects($projects),
+      '#prefix' => '<pre>',
+      '#suffix' => '</pre>',
+    ],
+  ];
+}
+
+/**
+ * Implements hook_theme().
+ */
+function upgrade_status_loft_theme(): array {
+  return [
+    // Shares its template with Upgrade Status's ASCII export. Upgrade Status 5
+    // has no ASCII export, so the checklist cannot depend on that theme hook.
+    'upgrade_status_loft_checklist' => [
+      'variables' => ['groups' => []],
+      'template' => 'upgrade-status-ascii-export',
+    ],
+  ];
+}
+
+/**
+ * Implements hook_theme_registry_alter().
+ */
+function upgrade_status_loft_theme_registry_alter(array &$theme_registry): void {
+  if (isset($theme_registry['upgrade_status_ascii_export'])) {
+    $theme_registry['upgrade_status_ascii_export']['path'] = \Drupal::service('extension.list.module')->getPath('upgrade_status_loft') . '/templates';
+    $theme_registry['upgrade_status_ascii_export']['template'] = 'upgrade-status-ascii-export';
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for Upgrade Status's ASCII export.
+ */
+function upgrade_status_loft_preprocess_upgrade_status_ascii_export(array &$variables): void {
+  $exported = ($variables['projects']['custom'] ?? []) + ($variables['projects']['contrib'] ?? []);
+  $projects = \Drupal::service('upgrade_status.project_collector')->collectProjects();
+  $variables['groups'] = _upgrade_status_loft_group_projects(array_intersect_key($projects, $exported));
+}
+
+/**
+ * Groups projects by parent folder for the checklist template.
+ *
+ * @param \Drupal\Core\Extension\Extension[] $projects
+ *   Projects keyed by machine name.
+ *
+ * @return array
+ *   Lists of projects keyed by parent folder, unchecked first. Each project has the keys name,
+ *   machine_name (NULL unless contrib) and count (total problems, or NULL if
+ *   the project has not been scanned).
+ */
+function _upgrade_status_loft_group_projects(array $projects): array {
+  $collector = \Drupal::service('upgrade_status.project_collector');
+  $scan_results = \Drupal::keyValue('upgrade_status_scan_results');
+  $groups = [];
+  foreach ($projects as $machine_name => $project) {
+    // Upgrade Status 5 excludes problems that only matter after the next major.
+    if (method_exists($collector, 'getProjectSummary')) {
+      $count = $collector->getProjectSummary($project)['result_count'];
+    }
+    else {
+      $result = $scan_results->get($machine_name);
+      $count = empty($result) ? NULL : (int) ($result['data']['totals']['file_errors'] ?? 0);
+    }
+    $groups[dirname($project->getPath())][] = [
+      'name' => $project->info['name'] ?? $machine_name,
+      'machine_name' => ($project->info['upgrade_status_type'] ?? '') === 'contrib' ? $machine_name : NULL,
+      'count' => $count,
+    ];
+  }
+  ksort($groups);
+
+  // List unchecked projects first, otherwise keeping the collector's order.
+  $is_checked = function (array $project): bool {
+    return $project['count'] !== NULL && (int) $project['count'] === 0;
+  };
+  foreach ($groups as $folder => $group) {
+    $checked = array_filter($group, $is_checked);
+    $groups[$folder] = array_merge(array_diff_key($group, $checked), $checked);
+  }
+
+  return $groups;
+}
