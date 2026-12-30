@@ -10,5 +10,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Added project-root `upgrade_status.neon` handling for Upgrade Status UI and Drush analysis.
-- Added an Upgrade Status summary checklist, grouped by each project's parent folder, with total problems per project. The ASCII export uses the same template where supported.
+- Added an Upgrade Status summary checklist, grouped by each project's parent folder, with fix-now and later counts, stale-result warnings, and the same ASCII export template where supported.
+- Added visible configuration failures and warnings when Upgrade Status's default template changes; the project configuration is not automatically synchronized.
 - Added Drupal 9–12 and Composer package metadata.

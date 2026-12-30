@@ -10,6 +10,19 @@ function upgrade_status_loft_form_drupal_upgrade_status_summary_form_alter(array
   $configuration = \Drupal::service('upgrade_status_loft.neon');
   $configuration->apply();
 
+  if ($error = $configuration->getError()) {
+    $form['upgrade_status_loft_error'] = [
+      '#markup' => '<div class="messages messages--error" role="alert">' . Html::escape($error) . '</div>',
+      '#weight' => -100,
+    ];
+  }
+  if ($warning = $configuration->getTemplateWarning()) {
+    $form['upgrade_status_loft_template_warning'] = [
+      '#markup' => '<div class="messages messages--warning" role="status">' . Html::escape($warning) . '</div>',
+      '#weight' => -99,
+    ];
+  }
+
   $form['upgrade_status_loft_neon'] = [
     '#type' => 'details',
     '#title' => t('Neon configuration'),
@@ -62,33 +75,44 @@ function upgrade_status_loft_preprocess_upgrade_status_ascii_export(array &$vari
  *
  * @return array
  *   Lists of projects keyed by parent folder, unchecked first. Each project has
- *   the keys name, machine_name (NULL unless contrib) and count (total problems,
- *   or NULL if the project has not been scanned).
+ *   the keys name, machine_name (NULL unless contrib), count (fix-now problems,
+ *   or NULL if unscanned), later and stale.
  */
 function _upgrade_status_loft_group_projects(array $projects): array {
-  $collector = \Drupal::service('upgrade_status.project_collector');
   $scan_results = \Drupal::keyValue('upgrade_status_scan_results');
+  $configuration = \Drupal::service('upgrade_status_loft.neon');
+  $project_config_path = $configuration->getProjectConfigPath();
+  $project_config_mtime = is_file($project_config_path) ? filemtime($project_config_path) : FALSE;
   $groups = [];
   foreach ($projects as $machine_name => $project) {
-    // Upgrade Status 5 excludes problems that only matter after the next major.
-    if (method_exists($collector, 'getProjectSummary')) {
-      $count = $collector->getProjectSummary($project)['result_count'];
-    }
-    else {
-      $result = $scan_results->get($machine_name);
-      $count = empty($result) ? NULL : (int) ($result['data']['totals']['file_errors'] ?? 0);
+    $result = $scan_results->get($machine_name);
+    $count = NULL;
+    $later = 0;
+    $stale = FALSE;
+    if (!empty($result) && isset($result['date'], $result['data']['totals']['file_errors'])) {
+      $totals = $result['data']['totals'] ?? [];
+      $categories = $totals['upgrade_status_category'] ?? [];
+      $count = max(0,
+        (int) ($totals['file_errors'] ?? 0)
+        - (int) ($categories['ignore'] ?? 0)
+        - (int) ($categories['later'] ?? 0)
+      );
+      $later = (int) ($categories['later'] ?? 0);
+      $stale = $project_config_mtime !== FALSE && (int) $result['date'] < $project_config_mtime;
     }
     $groups[dirname($project->getPath())][] = [
       'name' => $project->info['name'] ?? $machine_name,
       'machine_name' => ($project->info['upgrade_status_type'] ?? '') === 'contrib' ? $machine_name : NULL,
       'count' => $count,
+      'later' => $later,
+      'stale' => $stale,
     ];
   }
   ksort($groups);
 
   // List unchecked projects first, otherwise keeping the collector's order.
   $is_checked = function (array $project): bool {
-    return $project['count'] !== NULL && (int) $project['count'] === 0;
+    return $project['count'] !== NULL && (int) $project['count'] === 0 && !$project['stale'];
   };
   foreach ($groups as $folder => $group) {
     $checked = array_filter($group, $is_checked);

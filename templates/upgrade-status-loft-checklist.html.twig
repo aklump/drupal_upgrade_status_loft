@@ -5,10 +5,11 @@
 {% set label = project.machine_name ? project.name ~ ' (' ~ project.machine_name ~ ')' : project.name %}
 {% if project.count is null %}
 - [ ] {{ label }}: not scanned
-{% elseif project.count == 0 %}
-- [x] {{ label }}: no problems found
 {% else %}
-- [ ] {{ label }}: fix {{ project.count }} {{ project.count == 1 ? 'problem' : 'problems' }}
+{% set checked = project.count == 0 and not project.stale %}
+{% set description = project.count == 0 ? 'nothing to fix now' : 'fix ' ~ project.count ~ ' ' ~ (project.count == 1 ? 'problem' : 'problems') %}
+{# End the line with a variable: Twig drops a newline that follows a block tag. #}
+- [{{ checked ? 'x' : ' ' }}] {{ label }}: {{ description }}{{ project.later > 0 ? ' (+' ~ project.later ~ ' later)' : '' }}{{ project.stale ? ' (rescan needed)' : '' }}
 {% endif %}
 {% endfor %}
 
