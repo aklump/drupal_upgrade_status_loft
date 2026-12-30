@@ -19,28 +19,18 @@ function upgrade_status_loft_form_drupal_upgrade_status_summary_form_alter(array
     ],
   ];
 
+  // Render the template directly; #theme would add Twig's debug comments, whose
+  // line breaks show as empty lines inside <pre>.
   $projects = \Drupal::service('upgrade_status.project_collector')->collectProjects();
+  $checklist = \Drupal::service('twig')
+    ->load('@upgrade_status_loft/upgrade-status-loft-checklist.html.twig')
+    ->render(['groups' => _upgrade_status_loft_group_projects($projects)]);
   $form['upgrade_status_loft_checklist'] = [
     '#type' => 'details',
     '#title' => t('Upgrade checklist'),
     '#open' => FALSE,
     'checklist' => [
-      '#theme' => 'upgrade_status_loft_checklist',
-      '#groups' => _upgrade_status_loft_group_projects($projects),
-      '#prefix' => '<pre>',
-      '#suffix' => '</pre>',
-    ],
-  ];
-}
-
-/**
- * Implements hook_theme().
- */
-function upgrade_status_loft_theme(): array {
-  return [
-    // Also renders Upgrade Status's ASCII export, on versions that have one.
-    'upgrade_status_loft_checklist' => [
-      'variables' => ['groups' => []],
+      '#markup' => '<pre>' . trim($checklist) . '</pre>',
     ],
   ];
 }
@@ -71,9 +61,9 @@ function upgrade_status_loft_preprocess_upgrade_status_ascii_export(array &$vari
  *   Projects keyed by machine name.
  *
  * @return array
- *   Lists of projects keyed by parent folder, unchecked first. Each project has the keys name,
- *   machine_name (NULL unless contrib) and count (total problems, or NULL if
- *   the project has not been scanned).
+ *   Lists of projects keyed by parent folder, unchecked first. Each project has
+ *   the keys name, machine_name (NULL unless contrib) and count (total problems,
+ *   or NULL if the project has not been scanned).
  */
 function _upgrade_status_loft_group_projects(array $projects): array {
   $collector = \Drupal::service('upgrade_status.project_collector');
