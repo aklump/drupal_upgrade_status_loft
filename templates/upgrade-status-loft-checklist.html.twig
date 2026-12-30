@@ -1,3 +1,15 @@
+{% set stale_count = 0 %}
+{% for projects in groups %}
+{% for project in projects %}
+{% if project.stale %}
+{% set stale_count = stale_count + 1 %}
+{% endif %}
+{% endfor %}
+{% endfor %}
+{% if stale_count > 0 %}
+{{ stale_count }} {{ stale_count == 1 ? 'project was' : 'projects were' }} last scanned before upgrade_status.neon changed. Rescan {{ stale_count == 1 ? 'it' : 'them' }} to confirm {{ stale_count == 1 ? 'this result' : 'these results' }}.
+
+{% endif %}
 {% for folder, projects in groups %}
 ### {{ folder }}
 
@@ -6,10 +18,9 @@
 {% if project.count is null %}
 - [ ] {{ label }}: not scanned
 {% else %}
-{% set checked = project.count == 0 and not project.stale %}
 {% set description = project.count == 0 ? 'nothing to fix now' : 'fix ' ~ project.count ~ ' ' ~ (project.count == 1 ? 'problem' : 'problems') %}
 {# End the line with a variable: Twig drops a newline that follows a block tag. #}
-- [{{ checked ? 'x' : ' ' }}] {{ label }}: {{ description }}{{ project.later > 0 ? ' (+' ~ project.later ~ ' later)' : '' }}{{ project.stale ? ' (rescan needed)' : '' }}
+- [{{ project.count == 0 ? 'x' : ' ' }}] {{ label }}: {{ description }}{{ project.later > 0 ? ' (+' ~ project.later ~ ' later)' : '' }}
 {% endif %}
 {% endfor %}
 

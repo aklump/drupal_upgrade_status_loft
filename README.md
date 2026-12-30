@@ -7,7 +7,7 @@ Provides project-specific configuration and checklist output for the [Upgrade St
 - Creates `upgrade_status.neon` in the Composer project root on first use, normally when an Upgrade Status analyzer service is initialized or the summary form is built.
 - Applies the root file when the analyzer service is initialized or the summary form is built. Drupal or Drush may initialize that service before a scan, including during an unrelated Drush command.
 - Shows the active PHPStan configuration and a copyable `- [ ]` project checklist on the Upgrade Status summary form, grouped under a `###` heading for each parent folder (e.g. `### modules/contrib`, `### modules/custom`).
-- Shows fix-now problems from each project's last scan (e.g. `- [ ] Token (token): fix 12 problems`), with later problems shown separately. Projects with nothing to fix now are checked off (`- [x]`) and listed last in their group; results older than `upgrade_status.neon` are marked `rescan needed` and remain unchecked.
+- Shows fix-now problems from each project's last scan (e.g. `- [ ] Token (token): fix 12 problems`), with later problems shown separately. Projects with nothing to fix now are checked off (`- [x]`) and listed last in their group. If any projects were last scanned before `upgrade_status.neon` changed, a note above the list says how many to rescan.
 - Uses the same template, `templates/upgrade-status-loft-checklist.html.twig`, for the ASCII export on Upgrade Status versions that have one (not 5.x). Edit that file to change both.
 - Warns when Upgrade Status's default template changes after the project configuration is created. The module does not sync the project file to the new template; review and merge any changes yourself.
 

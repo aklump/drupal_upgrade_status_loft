@@ -76,7 +76,8 @@ function upgrade_status_loft_preprocess_upgrade_status_ascii_export(array &$vari
  * @return array
  *   Lists of projects keyed by parent folder, unchecked first. Each project has
  *   the keys name, machine_name (NULL unless contrib), count (fix-now problems,
- *   or NULL if unscanned), later and stale.
+ *   or NULL if unscanned), later and stale (scanned before upgrade_status.neon
+ *   last changed).
  */
 function _upgrade_status_loft_group_projects(array $projects): array {
   $scan_results = \Drupal::keyValue('upgrade_status_scan_results');
@@ -112,7 +113,7 @@ function _upgrade_status_loft_group_projects(array $projects): array {
 
   // List unchecked projects first, otherwise keeping the collector's order.
   $is_checked = function (array $project): bool {
-    return $project['count'] !== NULL && (int) $project['count'] === 0 && !$project['stale'];
+    return $project['count'] !== NULL && (int) $project['count'] === 0;
   };
   foreach ($groups as $folder => $group) {
     $checked = array_filter($group, $is_checked);
