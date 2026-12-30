@@ -38,11 +38,9 @@ function upgrade_status_loft_form_drupal_upgrade_status_summary_form_alter(array
  */
 function upgrade_status_loft_theme(): array {
   return [
-    // Shares its template with Upgrade Status's ASCII export. Upgrade Status 5
-    // has no ASCII export, so the checklist cannot depend on that theme hook.
+    // Also renders Upgrade Status's ASCII export, on versions that have one.
     'upgrade_status_loft_checklist' => [
       'variables' => ['groups' => []],
-      'template' => 'upgrade-status-ascii-export',
     ],
   ];
 }
@@ -53,7 +51,7 @@ function upgrade_status_loft_theme(): array {
 function upgrade_status_loft_theme_registry_alter(array &$theme_registry): void {
   if (isset($theme_registry['upgrade_status_ascii_export'])) {
     $theme_registry['upgrade_status_ascii_export']['path'] = \Drupal::service('extension.list.module')->getPath('upgrade_status_loft') . '/templates';
-    $theme_registry['upgrade_status_ascii_export']['template'] = 'upgrade-status-ascii-export';
+    $theme_registry['upgrade_status_ascii_export']['template'] = 'upgrade-status-loft-checklist';
   }
 }
 

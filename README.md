@@ -8,7 +8,7 @@ Provides project-specific configuration and checklist output for the [Upgrade St
 - Applies changes from the root file to Upgrade Status before analysis, including scans started by Drush.
 - Shows the active PHPStan configuration and a copyable `- [ ]` project checklist on the Upgrade Status summary form, grouped under a `###` heading for each parent folder (e.g. `### modules/contrib`, `### modules/custom`).
 - Shows each project's total problems from its last scan (e.g. `- [ ] Token (token): fix 12 problems`), or that it has not been scanned. Projects with no problems are checked off (`- [x]`) and listed last in their group.
-- Uses the same template, `templates/upgrade-status-ascii-export.html.twig`, for the ASCII export on Upgrade Status versions that have one (not 5.x). Edit that file to change both.
+- Uses the same template, `templates/upgrade-status-loft-checklist.html.twig`, for the ASCII export on Upgrade Status versions that have one (not 5.x). Edit that file to change both.
 
 The module does not edit Upgrade Status's source files permanently; the active template is updated from `upgrade_status.neon` when an analyzer is initialized. Keep the root file under version control so its settings survive Composer operations.
 
