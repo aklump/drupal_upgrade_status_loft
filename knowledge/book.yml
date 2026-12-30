@@ -1,0 +1,9 @@
+title: Book
+uuid: 4b8fc9c5-3752-433c-92fa-931066855ed9
+chapters:
+  -
+    id: general
+    title: General
+    pages:
+      - changelog
+      - readme
